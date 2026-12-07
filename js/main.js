@@ -16,6 +16,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       if(!nav.contains(event.target)&&!toggle.contains(event.target)){
         nav.classList.remove("open");
         toggle.setAttribute("aria-expanded","false");
+        toggle.setAttribute("aria-label","Открыть меню");
       }
     });
   }
@@ -40,12 +41,29 @@ document.addEventListener("DOMContentLoaded",()=>{
       lightbox=document.createElement("div");
       lightbox.className="lightbox";
       lightbox.setAttribute("aria-hidden","true");
-      lightbox.innerHTML='<button class="lightbox-close" type="button" aria-label="Закрыть просмотр">×</button><img alt=""><div class="lightbox-caption"></div>';
       document.body.appendChild(lightbox);
     }
-    const image=lightbox.querySelector("img");
-    const caption=lightbox.querySelector(".lightbox-caption");
-    const close=lightbox.querySelector(".lightbox-close");
+    let image=lightbox.querySelector("img");
+    if(!image){
+      image=document.createElement("img");
+      image.alt="";
+      lightbox.insertBefore(image,lightbox.querySelector(".lightbox-caption"));
+    }
+    let caption=lightbox.querySelector(".lightbox-caption");
+    if(!caption){
+      caption=document.createElement("div");
+      caption.className="lightbox-caption";
+      lightbox.appendChild(caption);
+    }
+    let close=lightbox.querySelector(".lightbox-close");
+    if(!close){
+      close=document.createElement("button");
+      close.className="lightbox-close";
+      close.type="button";
+      close.setAttribute("aria-label","Закрыть просмотр");
+      close.textContent="×";
+      lightbox.appendChild(close);
+    }
     const hide=()=>{
       lightbox.classList.remove("open");
       lightbox.setAttribute("aria-hidden","true");
@@ -53,8 +71,7 @@ document.addEventListener("DOMContentLoaded",()=>{
       document.body.style.overflow="";
     };
     galleryItems.forEach(item=>item.addEventListener("click",()=>{
-      const background=item.style.backgroundImage;
-      const match=background.match(/url\(["']?(.*?)["']?\)/);
+      const match=item.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/);
       if(!match)return;
       image.src=match[1];
       image.alt=item.dataset.caption||"Фотография Йошкар-Олы";
